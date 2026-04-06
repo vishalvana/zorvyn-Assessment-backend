@@ -1,252 +1,222 @@
 # Finance Dashboard — Spring Boot Backend
 
-A role-based finance dashboard REST API built with Spring Boot 3, Spring Security 6, JWT, and PostgreSQL.
+A role-based finance dashboard REST API built with Spring Boot 3, Spring Security 6, JWT, and **H2 Database**.
 
 ---
 
-## Tech Stack
+## 🚀 Live Demo
 
-| Layer | Technology |
-|---|---|
-| Language | Java 17 |
-| Framework | Spring Boot 3.2 |
-| Security | Spring Security 6 + JWT (jjwt 0.11.5) |
-| Database | PostgreSQL |
-| ORM | Spring Data JPA / Hibernate |
-| Validation | Jakarta Validation |
-| Docs | SpringDoc OpenAPI (Swagger UI) |
-| Utilities | Lombok |
+* **Backend (Render):**
+  https://zorvyn-assessment-backend-2.onrender.com
+
+* **Frontend (Vercel):**
+  https://zorvyn-assessment-frontend-bqse.vercel.app/
 
 ---
 
-## Prerequisites
+## 🔐 Demo Credentials
 
-- Java 17+
-- Maven 3.8+
-- PostgreSQL running locally
+| Role  | Email                                                           | Password  |
+| ----- | --------------------------------------------------------------- | --------- |
+| Admin | [vishalvana592003@gmail.com](mailto:vishalvana592003@gmail.com) | vishu@123 |
+
+⚠️ Note:
+
+* Only the above **Admin account is working**.
+* Other seeded/test users are not functional in the deployed version.
 
 ---
 
-## Setup & Run
+## 🛠 Tech Stack
 
-### 1. Create the database
-```sql
-CREATE DATABASE finance_db;
+| Layer      | Technology                            |
+| ---------- | ------------------------------------- |
+| Language   | Java 17                               |
+| Framework  | Spring Boot 3.2                       |
+| Security   | Spring Security 6 + JWT (jjwt 0.11.5) |
+| Database   | **H2 (In-Memory)**                    |
+| ORM        | Spring Data JPA / Hibernate           |
+| Validation | Jakarta Validation                    |
+| Docs       | SpringDoc OpenAPI (Swagger UI)        |
+| Utilities  | Lombok                                |
+
+---
+
+## 📦 Database
+
+* Uses **H2 in-memory database**
+* No external database setup required
+* Data resets on every restart (important!)
+
+---
+
+## ⚙️ Setup & Run (Local)
+
+### 1. Clone the repository
+
+```bash
+git clone <your-repo-url>
+cd finance-dashboard
 ```
 
-### 2. Configure credentials
-Edit `src/main/resources/application.yml`:
-```yaml
-spring:
-  datasource:
-    url: jdbc:postgresql://localhost:5432/finance_db
-    username: postgres       # your PostgreSQL username
-    password: postgres       # your PostgreSQL password
-```
+### 2. Run the application
 
-### 3. Run the application
 ```bash
 mvn spring-boot:run
 ```
 
-The app starts on `http://localhost:8080`
+App will start at:
 
-Tables are auto-created by Hibernate (`ddl-auto: update`) and seed data is inserted from `data.sql` on first run.
-
----
-
-## Swagger UI
-
-Visit: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
-
-Click **Authorize** and paste your JWT token (from login) to test protected endpoints.
-
----
-
-## Test Users (seeded automatically)
-
-| Role | Email | Password |
-|---|---|---|
-| Admin | admin@finance.com | password |
-| Analyst | analyst@finance.com | password |
-| Viewer | viewer@finance.com | password |
-
----
-
-## API Endpoints
-
-### Auth — Public
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register (default role: VIEWER) |
-| POST | `/api/auth/login` | Login, returns JWT token |
-
-### Users — Admin only
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/users?page=0&size=10` | List all users (paginated) |
-| GET | `/api/users/{id}` | Get user by ID |
-| POST | `/api/users` | Create user with specific role |
-| PUT | `/api/users/{id}` | Update name and email |
-| PATCH | `/api/users/{id}/role?role=ANALYST` | Change user role |
-| PATCH | `/api/users/{id}/status?status=INACTIVE` | Activate / deactivate user |
-
-### Transactions
-| Method | Endpoint | Roles | Description |
-|---|---|---|---|
-| GET | `/api/transactions` | Analyst, Admin | List with filters + pagination |
-| GET | `/api/transactions/{id}` | Analyst, Admin | Get single transaction |
-| POST | `/api/transactions` | Admin | Create transaction |
-| PUT | `/api/transactions/{id}` | Admin | Update transaction |
-| DELETE | `/api/transactions/{id}` | Admin | Soft delete |
-
-**Filter params for GET /api/transactions:**
 ```
-?type=INCOME&category=SALARY&from=2024-01-01&to=2024-12-31&page=0&size=10
+http://localhost:8080
 ```
 
-### Dashboard — All authenticated roles
-| Method | Endpoint | Roles | Description |
-|---|---|---|---|
-| GET | `/api/dashboard/summary` | All | Total income, expenses, net balance |
-| GET | `/api/dashboard/category-breakdown` | All | Per-category totals with % |
-| GET | `/api/dashboard/trends` | All | Monthly income vs expense trends |
-| GET | `/api/dashboard/recent` | Analyst, Admin | Last 10 transactions |
+---
+
+## 📄 Swagger UI
+
+Access API documentation here:
+
+```
+http://localhost:8080/swagger-ui.html
+```
+
+### How to use:
+
+1. Login using `/api/auth/login`
+2. Copy the JWT token
+3. Click **Authorize**
+4. Paste:
+
+```
+Bearer <your_token>
+```
 
 ---
 
-## Role Permission Matrix
+## 🔑 Authentication
 
-| Endpoint Group | VIEWER | ANALYST | ADMIN |
-|---|:---:|:---:|:---:|
-| Auth (login/register) | ✓ | ✓ | ✓ |
-| Dashboard summary, trends, categories | ✓ | ✓ | ✓ |
-| View transactions | ✗ | ✓ | ✓ |
-| Dashboard recent activity | ✗ | ✓ | ✓ |
-| Create / edit / delete transactions | ✗ | ✗ | ✓ |
-| User management | ✗ | ✗ | ✓ |
+### Login Request
 
----
-
-## Sample API Request / Response
-
-### Login
 ```http
 POST /api/auth/login
 Content-Type: application/json
 
 {
-  "email": "admin@finance.com",
-  "password": "password"
-}
-```
-
-Response:
-```json
-{
-  "success": true,
-  "message": "Login successful",
-  "data": {
-    "token": "eyJhbGciOiJIUzI1NiJ9...",
-    "type": "Bearer",
-    "email": "admin@finance.com",
-    "name": "Amit Kapoor",
-    "role": "ADMIN"
-  }
-}
-```
-
-### Create Transaction (Admin)
-```http
-POST /api/transactions
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{
-  "amount": 85000.00,
-  "type": "INCOME",
-  "category": "SALARY",
-  "date": "2024-04-01",
-  "notes": "April salary"
-}
-```
-
-### Get Transactions with Filters
-```http
-GET /api/transactions?type=EXPENSE&category=FOOD&from=2024-01-01&to=2024-12-31&page=0&size=10
-Authorization: Bearer <token>
-```
-
-### Dashboard Summary
-```http
-GET /api/dashboard/summary
-Authorization: Bearer <token>
-```
-
-Response:
-```json
-{
-  "success": true,
-  "message": "Success",
-  "data": {
-    "totalIncome": 200000.00,
-    "totalExpenses": 78800.00,
-    "netBalance": 121200.00,
-    "totalTransactions": 12
-  }
+  "email": "vishalvana592003@gmail.com",
+  "password": "vishu@123"
 }
 ```
 
 ---
 
-## Project Structure
+## 📌 API Endpoints
+
+### Auth — Public
+
+| Method | Endpoint             | Description                     |
+| ------ | -------------------- | ------------------------------- |
+| POST   | `/api/auth/register` | Register (default role: VIEWER) |
+| POST   | `/api/auth/login`    | Login, returns JWT token        |
+
+---
+
+### Users — Admin only
+
+| Method | Endpoint                 | Description           |
+| ------ | ------------------------ | --------------------- |
+| GET    | `/api/users`             | List users            |
+| GET    | `/api/users/{id}`        | Get user              |
+| POST   | `/api/users`             | Create user           |
+| PUT    | `/api/users/{id}`        | Update user           |
+| PATCH  | `/api/users/{id}/role`   | Change role           |
+| PATCH  | `/api/users/{id}/status` | Activate / deactivate |
+
+---
+
+### Transactions
+
+| Method | Endpoint                 | Roles          |
+| ------ | ------------------------ | -------------- |
+| GET    | `/api/transactions`      | Admin, Analyst |
+| GET    | `/api/transactions/{id}` | Admin, Analyst |
+| POST   | `/api/transactions`      | Admin          |
+| PUT    | `/api/transactions/{id}` | Admin          |
+| DELETE | `/api/transactions/{id}` | Admin          |
+
+---
+
+### Dashboard
+
+| Method | Endpoint                            | Access         |
+| ------ | ----------------------------------- | -------------- |
+| GET    | `/api/dashboard/summary`            | All            |
+| GET    | `/api/dashboard/category-breakdown` | All            |
+| GET    | `/api/dashboard/trends`             | All            |
+| GET    | `/api/dashboard/recent`             | Admin, Analyst |
+
+---
+
+## 📊 Features
+
+* 🔐 JWT Authentication & Authorization
+* 👥 Role-based access (ADMIN / ANALYST / VIEWER)
+* 📈 Dashboard analytics (summary, trends, categories)
+* 💸 Transaction management with filters
+* 🗑 Soft delete support
+* 📄 Swagger API documentation
+* 🌐 Full-stack demo (Frontend + Backend deployed)
+
+---
+
+## ⚠️ Important Notes
+
+* Uses **H2 in-memory DB**, so:
+
+  * Data is **not persistent**
+  * Server restart = data reset
+* Only **Admin login works in production**
+* Frontend is for **demo purposes only**
+
+---
+
+## 📁 Project Structure
 
 ```
 src/main/java/com/finance/dashboard/
 ├── config/
-│   ├── SecurityConfig.java       — Spring Security 6 filter chain
-│   └── SwaggerConfig.java        — OpenAPI / Swagger setup
 ├── controller/
-│   ├── AuthController.java
-│   ├── UserController.java
-│   ├── TransactionController.java
-│   └── DashboardController.java
 ├── service/
-│   ├── AuthService.java
-│   ├── UserService.java
-│   ├── TransactionService.java
-│   └── DashboardService.java
 ├── repository/
-│   ├── UserRepository.java       — findByEmail, existsByEmail
-│   └── TransactionRepository.java — filters + aggregation @Query
 ├── entity/
-│   ├── User.java                 — UUID PK, role, status, timestamps
-│   └── Transaction.java          — soft delete via @Where
 ├── dto/
-│   ├── request/                  — LoginRequest, RegisterRequest, etc.
-│   └── response/                 — ApiResponse<T>, PageResponse<T>, etc.
 ├── enums/
-│   ├── Role.java                 — VIEWER, ANALYST, ADMIN
-│   ├── TransactionType.java      — INCOME, EXPENSE
-│   ├── TransactionCategory.java  — SALARY, FOOD, RENT, etc.
-│   └── UserStatus.java           — ACTIVE, INACTIVE
 ├── exception/
-│   ├── GlobalExceptionHandler.java
-│   ├── ResourceNotFoundException.java
-│   └── DuplicateResourceException.java
 └── security/
-    ├── JwtUtil.java              — token generation and validation
-    ├── JwtAuthFilter.java        — OncePerRequestFilter
-    └── CustomUserDetailsService.java
 ```
 
 ---
 
-## Design Decisions & Assumptions
+## 🧠 Design Decisions
 
-- **Soft delete** — transactions are never permanently removed; `deleted = true` hides them via `@Where`
-- **Default role** — self-registered users always get VIEWER; only Admin can create higher-privileged users
-- **JWT stateless** — no session state; every request carries the token in `Authorization: Bearer`
-- **Pagination** — all list endpoints return `PageResponse<T>` with metadata
-- **Consistent response** — every endpoint returns `ApiResponse<T>` with `success`, `message`, and `data`
-- **BCrypt passwords** — all passwords encoded at rest; plaintext never stored
+* Stateless JWT authentication
+* Clean layered architecture
+* Consistent API response structure
+* Role-based authorization
+* Pagination support for scalability
+
+---
+
+## 📬 Future Improvements
+
+* Switch H2 → PostgreSQL (persistent DB)
+* Add refresh tokens
+* Improve frontend UX
+* Add test coverage
+* Dockerize deployment
+
+---
+
+## 👨‍💻 Author
+
+**Vishal Vana**
